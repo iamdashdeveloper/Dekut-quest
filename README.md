@@ -100,6 +100,21 @@ npm run dev
   your schema expectation)
 - Web app: http://localhost:5173 (Vite proxies `/api` → `:3001`)
 
+### Frontend API URL
+
+The frontend uses `https://dekut-quest.onrender.com/api` by default in both
+development and production. To point it at another API, set
+`VITE_API_BASE_URL` to the API base URL (including `/api`) in the frontend
+environment. For example, create `client/.env.local` to use the local Vite
+proxy and API during development:
+
+```env
+VITE_API_BASE_URL=/api
+```
+
+If the frontend is hosted on another origin, configure the backend's
+`CORS_ORIGIN` environment variable in Render to allow that frontend origin.
+
 ## API
 
 | Endpoint | Description |

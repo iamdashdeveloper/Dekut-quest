@@ -1,7 +1,10 @@
 import type { Feature, FeatureCollection } from 'geojson';
 import type { BuildingPlace, LayersResponse, RouteOrigin, RouteResponse, SearchResponse } from './types';
 
-const BASE = '/api';
+const BASE = (
+  import.meta.env.VITE_API_BASE_URL
+  ?? 'https://dekut-quest.onrender.com/api'
+).replace(/\/+$/, '');
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   let res: Response;
