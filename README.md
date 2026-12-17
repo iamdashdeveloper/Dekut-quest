@@ -67,13 +67,16 @@ floats its smaller animated label above the footprint. Map feature clicks do not
 open detail popups. The app opens at the close campus view, and **Fit campus**
 remains available in the map-layers panel.
 
-Click **DeKUT QUEST** to open walking navigation. Choose a starting building or
+Click **Start Journey** to open walking navigation. Choose a starting building or
 your current location and a destination building to draw an animated route.
 While navigating, the panel shows walking distance and time, current time, and
 estimated arrival; the route is rendered as animated beads, with covered beads
 turning green as you move. The route refreshes after meaningful GPS movement.
 Route beads spread out at wider map extents and become denser as you zoom in;
 the destination is marked with its building name instead of an endpoint dot.
+On first use, a guided walkthrough highlights the **Start Journey** button and
+explains how to choose an origin and destination. Use **Guide** in the planner
+to replay it.
 
 ## Setup
 

@@ -10,9 +10,10 @@ interface Props {
   onError: (message: string) => void;
   onClear: () => void;
   onClose: () => void;
+  onGuide: () => void;
 }
 
-export default function RoutePlanner({ open, buildings, loading, route, onRoute, onError, onClear, onClose }: Props) {
+export default function RoutePlanner({ open, buildings, loading, route, onRoute, onError, onClear, onClose, onGuide }: Props) {
   const [originType, setOriginType] = useState<'gps' | 'building'>('gps');
   const [originBuildingId, setOriginBuildingId] = useState('');
   const [destinationId, setDestinationId] = useState('');
@@ -85,13 +86,14 @@ export default function RoutePlanner({ open, buildings, loading, route, onRoute,
           <span className="pixel-font-sm muted">DEKUT QUEST</span>
           <h2 className="pixel-font-sm">PLAN A WALK</h2>
         </div>
+        <button className="route-guide-btn pixel-font-sm" type="button" onClick={onGuide}>GUIDE</button>
         <button className="sheet-close icon-btn" aria-label="Close navigation" onClick={onClose}>×</button>
       </div>
       <div className="sheet-body route-planner">
         <form onSubmit={submit}>
           <label className="route-field">
             <span className="pixel-font-sm">START FROM</span>
-            <select value={originType} onChange={(event) => setOriginType(event.target.value as 'gps' | 'building')}>
+            <select id="route-origin-type" value={originType} onChange={(event) => setOriginType(event.target.value as 'gps' | 'building')}>
               <option value="gps">My current location</option>
               <option value="building">A campus building</option>
             </select>
@@ -99,14 +101,14 @@ export default function RoutePlanner({ open, buildings, loading, route, onRoute,
           {originType === 'building' && (
             <label className="route-field">
               <span className="pixel-font-sm">STARTING BUILDING</span>
-              <BuildingSelect value={originBuildingId} buildings={buildings} duplicateNames={duplicateNames} onChange={setOriginBuildingId} />
+              <BuildingSelect id="route-origin-building" value={originBuildingId} buildings={buildings} duplicateNames={duplicateNames} onChange={setOriginBuildingId} />
             </label>
           )}
           <label className="route-field">
             <span className="pixel-font-sm">DESTINATION</span>
-            <BuildingSelect value={destinationId} buildings={buildings} duplicateNames={duplicateNames} onChange={setDestinationId} />
+            <BuildingSelect id="route-destination" value={destinationId} buildings={buildings} duplicateNames={duplicateNames} onChange={setDestinationId} />
           </label>
-          <button className="pixel-btn pixel-box sheet-zoom route-submit" type="submit" disabled={loading || buildings.length === 0}>
+          <button id="route-submit" className="pixel-btn pixel-box sheet-zoom route-submit" type="submit" disabled={loading || buildings.length === 0}>
             {loading ? 'PLANNING YOUR WALK…' : route ? 'REPLAN WALK' : 'START QUEST'}
           </button>
         </form>
@@ -132,18 +134,20 @@ export default function RoutePlanner({ open, buildings, loading, route, onRoute,
 }
 
 function BuildingSelect({
+  id,
   value,
   buildings,
   duplicateNames,
   onChange,
 }: {
+  id: string;
   value: string;
   buildings: BuildingPlace[];
   duplicateNames: Map<string, number>;
   onChange: (id: string) => void;
 }) {
   return (
-    <select value={value} onChange={(event) => onChange(event.target.value)} required>
+    <select id={id} value={value} onChange={(event) => onChange(event.target.value)} required>
       <option value="" disabled>Choose a building…</option>
       {buildings.map((building) => (
         <option key={building.id} value={building.id}>

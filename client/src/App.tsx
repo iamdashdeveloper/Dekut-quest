@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
+import { driver } from 'driver.js';
+import type { Driver } from 'driver.js';
+import 'driver.js/dist/driver.css';
 import MapView from './map/MapView';
 import SearchBar from './components/SearchBar';
 import LayerPanel from './components/LayerPanel';
@@ -30,6 +33,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
 
   const mapRef = useRef<L.Map | null>(null);
+  const guideRef = useRef<Driver | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const lastRoutedLocationRef = useRef<{ longitude: number; latitude: number } | null>(null);
   const reroutingRef = useRef(false);
@@ -39,6 +43,81 @@ export default function App() {
     window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
+
+  const openPlannerAndContinueGuide = useCallback(() => {
+    setNavigationOpen(true);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => guideRef.current?.moveNext());
+    });
+  }, []);
+
+  const startNavigationGuide = useCallback((plannerAlreadyOpen = false) => {
+    guideRef.current?.destroy();
+    const guide = driver({
+      animate: true,
+      showProgress: true,
+      nextBtnText: 'Next',
+      prevBtnText: 'Back',
+      doneBtnText: 'Done',
+      closeBtnLabel: 'Close guide',
+      overlayClickBehavior: 'close',
+      popoverClass: 'quest-tour-popover',
+      onDestroyed: () => {
+        window.localStorage.setItem('dekut-quest-navigation-guide-seen', 'true');
+        guideRef.current = null;
+      },
+      steps: [
+        {
+          element: '#start-journey-button',
+          popover: {
+            title: 'Ready to find your way?',
+            description: 'Tap the highlighted START JOURNEY button to open the walking planner. You can also use Next if you prefer.',
+            side: 'bottom',
+            align: 'start',
+            nextBtnText: 'Open planner',
+            onNextClick: openPlannerAndContinueGuide,
+          },
+        },
+        {
+          element: '#route-origin-type',
+          waitForElement: 3000,
+          popover: {
+            title: 'Choose where to start',
+            description: 'Use your current location for a GPS start, or choose a campus building if you are planning ahead.',
+            side: 'top',
+            align: 'start',
+          },
+        },
+        {
+          element: '#route-destination',
+          popover: {
+            title: 'Pick your destination',
+            description: 'Choose the named campus building you want to walk to.',
+            side: 'top',
+            align: 'start',
+          },
+        },
+        {
+          element: '#route-submit',
+          popover: {
+            title: 'Start your walk',
+            description: 'Tap START QUEST to calculate your route. If you chose your current location, allow location access when your browser asks.',
+            side: 'top',
+            align: 'center',
+            doneBtnText: 'Got it',
+          },
+        },
+      ],
+    });
+    guideRef.current = guide;
+    guide.drive(plannerAlreadyOpen ? 1 : 0);
+  }, [openPlannerAndContinueGuide]);
+
+  useEffect(() => {
+    if (!buildings.length || window.localStorage.getItem('dekut-quest-navigation-guide-seen')) return;
+    const timer = window.setTimeout(() => startNavigationGuide(), 700);
+    return () => window.clearTimeout(timer);
+  }, [buildings, startNavigationGuide]);
 
   // Load layer registry from the API on startup.
   useEffect(() => {
@@ -194,13 +273,22 @@ export default function App() {
 
       <header className="topbar">
         <button
+          id="start-journey-button"
           className="brand pixel-box"
           type="button"
-          aria-label="Open DeKUT Quest walking navigation"
+          aria-label="Start journey and open walking navigation"
           aria-expanded={navigationOpen}
-          onClick={() => setNavigationOpen((open) => !open)}
+          onClick={() => {
+            if (navigationOpen) {
+              setNavigationOpen(false);
+            } else if (guideRef.current?.isActive() && guideRef.current.getActiveIndex() === 0) {
+              openPlannerAndContinueGuide();
+            } else {
+              setNavigationOpen(true);
+            }
+          }}
         >
-          <span className="brand-title pixel-font">DeKUT QUEST</span>
+          <span className="brand-title pixel-font">START JOURNEY</span>
         </button>
         <SearchBar value={query} searching={searching} onChange={setQuery} />
         <LayerPanel
@@ -234,6 +322,7 @@ export default function App() {
         onError={showToast}
         onClear={clearRoute}
         onClose={() => setNavigationOpen(false)}
+        onGuide={() => startNavigationGuide(true)}
       />
 
       {toast && <Toast message={toast} />}

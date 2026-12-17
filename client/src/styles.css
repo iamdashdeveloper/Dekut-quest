@@ -347,6 +347,16 @@ html, body, #root {
   padding: 14px 44px 4px 16px;
 }
 .route-panel-head h2 { margin: 5px 0 0; }
+.route-guide-btn {
+  margin: 4px 34px 0 auto;
+  padding: 6px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #d7edcf;
+  color: var(--ink);
+  cursor: pointer;
+}
+.route-guide-btn:hover { background: #c3e3b8; }
 .route-planner-panel .sheet-body { padding-top: 6px; }
 @keyframes sheet-in {
   from { transform: translateY(24px); opacity: 0; }
@@ -439,6 +449,39 @@ html, body, #root {
 }
 .route-submit { min-height: 42px; background: #d7edcf; }
 .route-submit:disabled { opacity: 0.6; cursor: wait; }
+.driver-popover.quest-tour-popover {
+  max-width: min(320px, calc(100vw - 32px));
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 rgba(43, 45, 66, 0.28);
+  font-family: inherit;
+}
+.quest-tour-popover .driver-popover-title {
+  padding-right: 22px;
+  font-family: 'Press Start 2P', 'VT323', monospace;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.quest-tour-popover .driver-popover-description { line-height: 1.55; }
+.quest-tour-popover .driver-popover-progress-text { color: var(--muted); }
+.quest-tour-popover .driver-popover-close-btn { color: var(--muted); }
+.quest-tour-popover .driver-popover-close-btn:hover { color: var(--ink); }
+.quest-tour-popover .driver-popover-footer-btn {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: #d7edcf;
+  color: var(--ink);
+  font-family: 'Press Start 2P', 'VT323', monospace;
+  font-size: 9px;
+  padding: 7px 8px;
+}
+.quest-tour-popover .driver-popover-footer-btn:hover { background: #c3e3b8; }
+.quest-tour-popover .driver-popover-arrow-side-top { border-bottom-color: var(--panel); }
+.quest-tour-popover .driver-popover-arrow-side-bottom { border-top-color: var(--panel); }
+.quest-tour-popover .driver-popover-arrow-side-left { border-right-color: var(--panel); }
+.quest-tour-popover .driver-popover-arrow-side-right { border-left-color: var(--panel); }
 .route-navigation-profile { display: grid; gap: 10px; }
 .route-summary {
   display: flex;
