@@ -146,9 +146,30 @@ export default function MapView({
       zoomControl: false,
       minZoom: 3,
       maxZoom: 21,
-      attributionControl: true,
+      attributionControl: false,
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
+    const creditsControl = new L.Control({ position: 'bottomleft' });
+    creditsControl.onAdd = () => {
+      const container = L.DomUtil.create('div', 'map-credits');
+      const button = L.DomUtil.create('button', 'map-credits-toggle', container);
+      const details = L.DomUtil.create('div', 'map-credits-details', container);
+      button.type = 'button';
+      button.textContent = '© Map credits';
+      button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', 'Show map attribution');
+      details.hidden = true;
+      details.innerHTML = `${BASEMAP_ATTRIBUTION} · <a href="https://leafletjs.com" target="_blank" rel="noreferrer">Leaflet</a>`;
+      L.DomEvent.disableClickPropagation(container);
+      L.DomEvent.on(button, 'click', () => {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        button.setAttribute('aria-label', expanded ? 'Show map attribution' : 'Hide map attribution');
+        details.hidden = expanded;
+      });
+      return container;
+    };
+    creditsControl.addTo(map);
     const basemap: EsriVectorTileLayer = esriVector.vectorTileLayer(BASEMAP_ITEM_ID, {});
     basemap.once('ready', () => {
       if (mapRef.current !== map) return;
@@ -197,7 +218,6 @@ export default function MapView({
     basemap.on('load-error', (event: { value?: unknown }) => {
       console.error('Basemap failed to load:', event.value);
     });
-    map.attributionControl.addAttribution(BASEMAP_ATTRIBUTION);
     map.setView([-0.397, 36.965], 16);
     map.on('click', (event) => {
       const gl = glMapRef.current;

@@ -129,11 +129,40 @@ html, body, #root {
   background: var(--panel) !important;
   border-bottom: 2px solid var(--ink) !important;
 }
-.leaflet-control-attribution {
-  font-size: 12px !important;
-  background: rgba(255, 253, 247, 0.85) !important;
-  border-radius: 6px 0 0 0;
+.map-credits {
+  position: relative;
+  max-width: min(80vw, 360px);
+  font-family: inherit;
 }
+.map-credits-toggle {
+  padding: 3px 7px;
+  border: 1px solid rgba(43, 45, 66, 0.45);
+  border-radius: 5px;
+  background: rgba(255, 253, 247, 0.78);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.map-credits-toggle:hover,
+.map-credits-toggle:focus-visible { background: var(--panel); }
+.map-credits-details {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: min(80vw, 360px);
+  padding: 8px 10px;
+  border: 1px solid rgba(43, 45, 66, 0.45);
+  border-radius: 6px;
+  background: rgba(255, 253, 247, 0.96);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(43, 45, 66, 0.18);
+}
+.map-credits-details[hidden] { display: none; }
+.map-credits-details a { color: var(--accent-dark); }
 
 /* ---------- pixel chrome ---------- */
 .pixel-box {

@@ -77,6 +77,8 @@ the destination is marked with its building name instead of an endpoint dot.
 On first use, a guided walkthrough highlights the **Start Journey** button and
 explains how to choose an origin and destination. Use **Guide** in the planner
 to replay it.
+Map attribution is kept available in a compact **Map credits** control at the
+bottom-left so the credits do not occupy the map until opened.
 
 ## Setup
 
